@@ -17,7 +17,7 @@ __VMSVERSION__ = "1.7"
 def DisplayHelp() :
     print(f"VMSBackup Version {__VMSVERSION__}")
     print(f"")
-    print(f"VMSBackup [FILE] [-L:listoption] [-N] [-X:extractmode] [-M:mask] [-F] [-V] [-D] [-?]")
+    print(f"VMSBackup [FILE] [-L:listoption] [-N] [-X:extractmode] [-M:mask] [-F] [-V] [-T] [-R] [-E] [-D] [-?]")
     print(f"")
     print(f"  FILE           Backup Data Set")
     print(f"  -L             Selects output list")
@@ -34,6 +34,7 @@ def DisplayHelp() :
     print(f"  -V             Extract with version numbers in the filename (default off)")
     print(f"  -T             Extract with file access/modification dates (default off)")
     print(f"  -R             Use RAM Caching")
+    print(f"  -E             Use extent/highwater sizing for .ISQ/.AIM when EOF appears truncated")
     print(f"  -D             Debug Mode (default off)")
     print(f"  -DD            Enhanced Debug Mode (default off)")
     print(f"  -?             Display this help")
@@ -74,6 +75,7 @@ def VMSBackup(kFile : str, kOptions : VMSBackupTypes.VMSBackupParameters = None)
         print(f"Extract with Version    = {["OFF", "ON"][kOptions.bExtractWithVersion]}")
         print(f"Extract with Dates      = {["OFF", "ON"][kOptions.bExtractWithDate]}")
         print(f"Use RAM Cache           = {["OFF", "ON"][kOptions.bRAMCaching]}")
+        print(f"Image Extent Sizing     = {["OFF", "ON"][kOptions.bExtractExtentForImages]}")
         print(f"Extract Debug           = {["OFF", "ON (NORMAL)", "ON (ENHANCED)"][kOptions.eExtractDebug]}")
         print(f"Number of Passes        = {[1, 2][bTwoPassedRequired]}")
 
@@ -150,6 +152,8 @@ def VMSBackupFromCLI(argv : list[str]) -> bool :
                 kOptions.bExtractWithDate = True
             elif "-R" == kArg :
                 kOptions.bRAMCaching = True
+            elif "-E" == kArg :
+                kOptions.bExtractExtentForImages = True
             elif "-DD" == kArg :
                 kOptions.eExtractDebug = VMSBackupTypes.ExtractDebug.ENHANCED
             elif "-D" == kArg :

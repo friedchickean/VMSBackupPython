@@ -217,6 +217,23 @@ class BSFileHeader :
         return (kRECATTR[5] * 512) - 512 + kRECATTR[6]
     #end
 
+    def FILESIZEALLOCATIONBYTES(self) -> int :
+        return self.FILESIZE() * 512
+    #end
+
+    def HIGHWATER(self) -> int :
+        if None != self.kHIGHWATER :
+            kText = bytes(self.kHIGHWATER.T_TEXT())
+            return int.from_bytes(kText, byteorder="little", signed=False)
+        else :
+            return 0
+        #end
+    #end
+
+    def HIGHWATERBYTES(self) -> int :
+        return self.HIGHWATER() * 512
+    #end
+
     def RECSIZE(self) -> int :
         return self.RECATTR(kSizeOf=VMSBackupHelper.sizeof.uint16_t)[1]
     #end

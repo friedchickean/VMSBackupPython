@@ -60,6 +60,10 @@ class VMSBackupParameters :
     # RAM Caching
     bRAMCaching             = False
 
+    # For .ISQ/.AIM files, prefer larger extent/highwater sizing when EOF metadata
+    # appears truncated (opt-in, default off).
+    bExtractExtentForImages = False
+
     # Debug Mode
     eExtractDebug           = ExtractDebug.NONE
 

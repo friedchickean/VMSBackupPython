@@ -642,6 +642,40 @@ def IsTargetFile(kFileName : str, nFileVersion : int, nTargetExtractVersion : in
 
 #end
 
+def SelectExtractionSize(kFileNameNoMask : str, kFileHeader : BSFileHeader.BSFileHeader, kOptions : VMSBackupTypes.VMSBackupParameters) -> int :
+
+    nEOFBytes = kFileHeader.FILESIZEBYTES()
+
+    if not kOptions.bExtractExtentForImages :
+        return nEOFBytes
+    #end
+
+    kUpperName      = kFileNameNoMask.upper()
+    bIsImageType    = kUpperName.endswith(".ISQ") or kUpperName.endswith(".AIM")
+    bIsFixedRecords = (kFileHeader.RECATTR()[0] & 0x0F) == BSFileHeader.BSFileHeader.RecordFormatType.RECORD_FORMAT_FIX
+
+    if not bIsImageType or not bIsFixedRecords :
+        return nEOFBytes
+    #end
+
+    nAllocationBytes = kFileHeader.FILESIZEALLOCATIONBYTES()
+    nHighWaterBytes  = max(0, kFileHeader.HIGHWATERBYTES() - 512)
+
+    nCandidateBytes = nEOFBytes
+    if nHighWaterBytes >= nEOFBytes and nHighWaterBytes <= nAllocationBytes :
+        nCandidateBytes = nHighWaterBytes
+    elif nAllocationBytes > nEOFBytes :
+        nCandidateBytes = nAllocationBytes
+    #end
+
+    if nCandidateBytes >= (nEOFBytes * 4) :
+        return nCandidateBytes
+    #end
+
+    return nEOFBytes
+
+#end
+
 def VMSBackupProcessFile(kBlock : bytes, kHeader : BRHeader.BRHeader, kOptions : VMSBackupTypes.VMSBackupParameters, kFileList : dict, kExtractStatus : dict, bFirstPass : bool) :
 
     ##########################################################
@@ -684,8 +718,9 @@ def VMSBackupProcessFile(kBlock : bytes, kHeader : BRHeader.BRHeader, kOptions :
         # Add the Raw File Parameters to the List
         # TODO: RECATTR[0] occasionally has a value outside the range defined by RecordFormatType.  I've mitigated it for now by masking
         #       the lower nibble, but I've no way of knowing if this is accurate for the time being.
+        nExtractSize = SelectExtractionSize(kFileNameNoMask=kFileNameNoMask, kFileHeader=kFileHeader, kOptions=kOptions)
         kFileList[kFileHeader.FILENAME()] = VMSBackupTypes.VMSFileParameters(bIsTargetFile=bTargetFile, kMode=kOptions.eExtractMode)
-        kFileList[kFileHeader.FILENAME()].setFileMetaData(nFileSize=kFileHeader.FILESIZEBYTES(), kFormat=kFileHeader.RECATTR()[0] & 0x0F)
+        kFileList[kFileHeader.FILENAME()].setFileMetaData(nFileSize=nExtractSize, kFormat=kFileHeader.RECATTR()[0] & 0x0F)
 
     #end
 
